@@ -167,6 +167,8 @@ requires a semantic analysis that is realized by the rule
 
     prod_symmetrical : type:prod_symmetrical
 
+    dprod_symmetrical : type:dprod_symmetrical
+
     exists_symmetrical : type:exists_symmetrical
 
     sum_symmetrical : type:sum_symmetrical

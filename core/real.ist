@@ -7103,6 +7103,34 @@ qed ();
 
 
 
+lemma "divr_dist_plusr"
+/
+  forall x y (z : nonzero_real) .
+    (x +r y) |r z = x |r z +r y |r z : real
+/;
+
+inference.
+intro /x y z/.
+unfold /divr at all/.
+apply /timesr_dist_plusr_l/.
+qed ();
+
+
+
+lemma "divr_dist_minusr"
+/
+  forall x y (z : nonzero_real) .
+    (x -r y) |r z = x |r z -r y |r z : real
+/;
+
+inference.
+intro /x y z/.
+unfold /divr at all/.
+apply /timesr_dist_minusr_l/.
+qed ();
+
+
+
 (* Inequalities *)
 
 lemma "ltr_impl_leqr"
@@ -8524,6 +8552,17 @@ lemma "neqr_0_1"
 intro /Heq/.
 so /integer_to_real_injective _# 2 Heq/ /Heq'/.
 omega.
+qed ();
+
+
+
+lemma "neqr_1_0"
+/
+  1 != 0 : real
+/;
+
+symmetry.
+apply /neqr_0_1/.
 qed ();
 
 
@@ -10879,6 +10918,113 @@ qed ();
 
 
 
+lemma "ltr_0_half"
+/
+  r`0 <r invr r`2
+/;
+
+apply /invr_positive/.
+apply /integer_to_real_mono_lt/.
+omega.
+qed ();
+
+
+
+lemma "neqr_half_0"
+/
+  invr r`2 != r`0 : real
+/;
+
+assert /2 != 0 : real/ /?/.
+  {
+  apply /integer_to_real_neq/.
+  omega.
+  }
+symmetry.
+apply /ltr_impl_neq/.
+apply /ltr_0_half/.
+qed ();
+
+
+
+lemma "leqr_0_half"
+/
+  r`0 <r= invr r`2
+/;
+
+apply /ltr_impl_leqr/.
+  {
+  apply /ltr_0_half/.
+  }
+
+  {
+  split.
+  apply /integer_to_real_neq/.
+  omega.
+  }
+qed ();
+
+
+
+lemma "ltr_half_1"
+/
+  invr r`2 <r r`1
+/;
+
+assert /2 != 0 : real/ /?/.
+  {
+  apply /integer_to_real_neq/.
+  omega.
+  }
+rewrite /<- invr_one/.
+apply /invr_ltr_pos/.
+  {
+  apply /ltr_0_1/.
+  }
+
+  {
+  apply /integer_to_real_mono_lt/.
+  omega.
+  }
+qed ();
+
+
+
+lemma "leqr_half_1"
+/
+  invr r`2 <r= r`1
+/;
+
+apply /ltr_impl_leqr/.
+  {
+  apply /ltr_half_1/.
+  }
+
+  {
+  split.
+  apply /integer_to_real_neq/.
+  omega.
+  }
+qed ();
+
+
+
+lemma "half_plusr_half"
+/
+  invr r`2 + invr r`2 = r`1 : real
+/;
+
+assert /2 != 0 : real/ /?/.
+  {
+  apply /integer_to_real_neq/.
+  omega.
+  }
+rewrite /-> plusr_self/.
+apply /timesr_inverse_r/.
+qed ();
+
+
+
 (* Limited decidability *)
 
 (* shadowing the name from Primitive *)
@@ -11394,6 +11540,24 @@ intro /(Hpos | Hneg)/.
   symmetry.
   apply /absr_negr/.
   }
+qed ();
+
+
+
+lemma "absr_divr"
+/
+  forall x (y : nonzero_real) .
+    absr (x |r y) = absr x |r absr y : real
+/;
+
+inference.
+intro /x y/.
+unfold /divr at all/.
+destruct /y/ /y Hposy/.
+unhide.
+rewrite /-> absr_timesr/ >> autoWith /absr_preserves_nonzero/.
+compat.
+apply /absr_invr/.
 qed ();
 
 
@@ -12163,6 +12327,37 @@ inference.
 intro /a b c/.
 rewrite /-> plusr_commute at 0 1 2/.
 apply /plusr_dist_maxr_r/.
+qed ();
+
+
+
+lemma "absr_as_maxr"
+/
+  forall x . absr x = maxr x (~ x) : real
+/;
+
+inference.
+intro /x/.
+apply /real_dichotomy_weak_if_stable _ _ 0 x/.
+  {
+  apply /eq_real_stable/.
+  }
+intro /(Hpos | Hneg)/.
+  {
+  rewrite /-> absr_of_nonneg/ >> auto.
+  rewrite /-> maxr_eq_l/ >> auto.
+  apply /leqr_trans _ 0/ >> auto.
+  rewrite /<- negr_zero/.
+  apply /negr_leqr/ >> auto.
+  }
+
+  {
+  rewrite /-> absr_of_nonpos/ >> auto.
+  rewrite /-> maxr_eq_r/ >> auto.
+  apply /leqr_trans _ 0/ >> auto.
+  rewrite /<- negr_zero/.
+  apply /negr_leqr/ >> auto.
+  }
 qed ();
 
 

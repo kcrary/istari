@@ -257,6 +257,9 @@ requires a semantic analysis that is realized by the rule
     prod_symmetrical : forall (i : level) (A B : U i) .
                           symmetrical A -> symmetrical B -> symmetrical (A & B)
 
+    dprod_symmetrical : forall (i : level) (A : U i) (B : A -g> U i) .
+                           symmetrical A -> (A -> symmetrical B) -> symmetrical (A &d B)
+
     exists_symmetrical : forall (i : level) (A : U i) (B : A -> U i) .
                             symmetrical A
                             -> (forall (x : A) . symmetrical (B x))

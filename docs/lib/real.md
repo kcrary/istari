@@ -662,6 +662,12 @@ inequality did not reverse on the right.
 
     negr_dist_divr_r : forall (x : real) (y : nonzero_real) . ~ (x || y) = x || ~ y : real
 
+    divr_dist_plusr : forall (x y : real) (z : nonzero_real) .
+                         (x + y) || z = x || z + y || z : real
+
+    divr_dist_minusr : forall (x y : real) (z : nonzero_real) .
+                          (x - y) || z = x || z - y || z : real
+
 
 ### Relation to rationals
 
@@ -788,6 +794,8 @@ inequality did not reverse on the right.
 
     neqr_0_1 : 0 != 1 : real
 
+    neqr_1_0 : 1 != 0 : real
+
     ltr_neg1_0 : -1 < 0
 
     leqr_neg1_0 : -1 <= 0
@@ -797,6 +805,18 @@ inequality did not reverse on the right.
     negr_one : ~ 1 = -1 : real
 
     negr_minus_one : ~ -1 = 1 : real
+
+    ltr_0_half : 0 < invr 2
+
+    leqr_0_half : 0 <= invr 2
+
+    neqr_half_0 : invr 2 != 0 : real
+
+    ltr_half_1 : invr 2 < 1
+
+    leqr_half_1 : invr 2 <= 1
+
+    half_plusr_half : invr 2 + invr 2 = 1 : real
 
 
 ### Stability and limited decidability
@@ -861,6 +881,8 @@ of their inputs:
     absr_idem : forall (x : real) . absr (absr x) = absr x : real
 
     absr_invr : forall (x : nonzero_real) . absr (invr x) = invr (absr x) : real
+
+    absr_divr : forall (x : real) (y : nonzero_real) . absr (x || y) = absr x || absr y : real
 
     absr_zero : absr 0 = 0 : real
 
@@ -958,6 +980,8 @@ of their inputs:
     plusr_dist_maxr_l : forall (a b c : real) . maxr a b + c = maxr (a + c) (b + c) : real
 
     plusr_dist_maxr_r : forall (a b c : real) . a + maxr b c = maxr (a + b) (a + c) : real
+
+    absr_as_maxr : forall (x : real) . absr x = maxr x (~ x) : real
 
     absr_minusr_maxr : forall (a b c d : real) .
                           absr (maxr a b - maxr c d) <= maxr (absr (a - c)) (absr (b - d))

@@ -1,6 +1,8 @@
 open:Stable
 # `Stable`
 
+    dneg_intro : type:dneg_intro
+
     stable : type:stable
            = def:stable
 

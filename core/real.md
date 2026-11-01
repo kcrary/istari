@@ -635,6 +635,10 @@ inequality did not reverse on the right.
 
     negr_dist_divr_r : type:negr_dist_divr_r
 
+    divr_dist_plusr : type:divr_dist_plusr
+
+    divr_dist_minusr : type:divr_dist_minusr
+
 
 ### Relation to rationals
 
@@ -728,6 +732,8 @@ inequality did not reverse on the right.
 
     neqr_0_1 : type:neqr_0_1
 
+    neqr_1_0 : type:neqr_1_0
+
     ltr_neg1_0 : type:ltr_neg1_0
 
     leqr_neg1_0 : type:leqr_neg1_0
@@ -737,6 +743,18 @@ inequality did not reverse on the right.
     negr_one : type:negr_one
 
     negr_minus_one : type:negr_minus_one
+
+    ltr_0_half : type:ltr_0_half
+
+    leqr_0_half : type:leqr_0_half
+
+    neqr_half_0 : type:neqr_half_0
+
+    ltr_half_1 : type:ltr_half_1
+
+    leqr_half_1 : type:leqr_half_1
+
+    half_plusr_half : type:half_plusr_half
 
 
 ### Stability and limited decidability
@@ -798,6 +816,8 @@ of their inputs:
     absr_idem : type:absr_idem
 
     absr_invr : type:absr_invr
+
+    absr_divr : type:absr_divr
 
     absr_zero : type:absr_zero
 
@@ -889,6 +909,8 @@ of their inputs:
     plusr_dist_maxr_l : type:plusr_dist_maxr_l
 
     plusr_dist_maxr_r : type:plusr_dist_maxr_r
+
+    absr_as_maxr : type:absr_as_maxr
 
     absr_minusr_maxr : type:absr_minusr_maxr
 

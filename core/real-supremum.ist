@@ -337,6 +337,23 @@ qed ();
 
 
 
+lemma "exists_supremum_ext"
+/
+  forall i (P : real -> U i) (h h' : exists (b : real) . supremum P b) .
+    h = h' : (exists (b : real) . supremum P b)
+/;
+
+inference.
+intro /i P (b H) (b' H')/.
+so /supremum_unique _# 4 H H'/ /?/.
+subst /b'/.
+extensionality >> auto.
+reduce //.
+apply /supremum_ext/.
+qed ();
+
+
+
 lemma "supremum_exists_symmetrical"
 /
   forall i (P : real -> U i) a b .
@@ -790,6 +807,298 @@ lemma "supremum_exists"
 inference.
 intro /i P a b Hstable Ha Hb Hdecide/.
 apply /supremum_exists_sqsq/ >> auto.
+intro /x Hsq/.
+apply /squish_ret/.
+exact /Hstable x Hsq/.
+qed ();
+
+
+
+lemma "supremum_exists_cover_symmetrical"
+/
+  forall lv (P : real -> U lv) .
+    (forall x . Quotient.symmetrical (P x))
+    -> (forall e .
+          0 < e
+          -> squish
+               (exists N (f : { n : nat | n <n N } -> real) .
+                  n`0 <n N
+                  & (forall i . i <n N -> P (f i))
+                  & (forall (x : real) .
+                       P x
+                       -> not (not
+                                 (exists (i : nat) . i <n N &d absr (x - f i) < e)))))
+    -> exists c . supremum P c
+/;
+
+inference.
+intro /lv P Hmet Hcover/.
+apply /squish_elim/.
+1:{
+  apply /exists_supremum_ext/.
+  }
+assert /squish (exists a . P a)/ /H/.
+  {
+  inference.
+  witness /squish_bind (Hcover 1 ltr_0_1) __/.
+  intro /(N f HposN HNP _)/.
+  apply /squish_ret/.
+  exists /f n`0/.
+  apply /HNP/.
+  hyp /HposN/.
+  }
+witness /squish_bind H __/ >> clear /H/.
+intro /(a Ha)/.
+assert /squish (exists b . forall x . P x -> x <= b)/ /H/.
+  {
+  inference.
+  witness /squish_bind (Hcover 1 ltr_0_1) __/.
+  intro /(N f HposN HPi Hf)/.
+  apply /squish_ret/.
+  assert /forall n . n <n= N -> exists b . forall i . i <n n -> f i <= b/ /Hprop/.
+    {
+    inference.
+    intro /n/.
+    induction /n/ >> attempt (split >> omega).
+      {
+      intro /_/.
+      exists /0/ >> attempt (split >> omega).
+      intro /i Hi/.
+      omega.
+      }
+    intro /n IH Hn/ >> attempt (split >> omega).
+    so /IH __/ /b Hb/.
+      {
+      omega.
+      }
+    exists /maxr b (f n)/ >> attempt (split >> omega).
+    intro /i Hi/.
+    rewrite /<- Nat.leq_iff_lt_succ in Hi/.
+    rewrite /-> Nat.leq_iff_lt_or_eq in Hi/.
+    destruct /Hi/ /Hi | Hi/.
+      {
+      rewrite /<- maxr_leq_l/ >> attempt (split >> omega).
+      auto.
+      }
+
+      {
+      subst /i/ >> attempt (split >> omega).
+      rewrite /<- maxr_leq_r/ >> attempt (split >> omega).
+      reflexivity.
+      split >> omega.
+      }
+    }
+  so /Hprop N (Nat.leq_refl _)/ /b Hb/.
+  exists /b + 1/.
+  intro /x Hx/.
+  witness /Stable.dneg_elim_if_stable _# 4 __ (Hf x Hx) __/.
+    {
+    apply /leqr_stable/.
+    }
+  intro /(i Hi Hnear)/.
+  rewrite /<- absr_ub in Hnear/.
+  rewrite /<- minusr_shift_ltr_ll in Hnear/.
+  rewrite /-> Hb in Hnear/ >> auto.
+  apply /ltr_impl_leqr/ >> auto.
+  }
+witness /squish_bind H __/ >> clear /H/.
+intro /(b Hb)/.
+apply /squish_ret/.
+apply /supremum_exists_symmetrical _ _ a b/ >> auto.
+intro /x y Hxy/.
+assert /2 != 0 : real/ /Hnz2/.
+  {
+  apply /integer_to_real_neq/.
+  omega.
+  }
+assert /0 < (y - x) || 2/ /Hposyx2/.
+  {
+  unfold /divr/.
+  apply /timesr_ltr_zero/.
+    {
+    rewrite /<- minusr_shift_ltr_rr/.
+    rewrite /-> plusr_id_l/.
+    hyp /Hxy/.
+    }
+
+    {
+    apply /invr_positive/.
+    apply /integer_to_real_mono_lt/.
+    omega.
+    }
+  }
+witness /squish_bind (Hcover ((y - x) || 2) Hposyx2) __/.
+intro /(N f HposN HNP Hf)/.
+assert /forall n . n <n= N -> squish ((exists i . i <n N &d x < f i) 
+                                      % (forall i . i <n n -> f i < x + (y - x) || 2))/ /Hprop/.
+  {
+  inference.
+  intro /n/.
+  induction /n/ >> attempt (split >> omega).
+    {
+    intro /_/.
+    apply /squish_ret/ >> attempt (split >> omega).
+    right.
+    intro /i Hi/.
+    exfalso.
+    omega.
+    }
+  intro /n IH Hn/ >> attempt (split >> omega).
+  so /overlapping_ranges (f n) x (x + (y - x) || 2) __/ /H/ >> attempt (split >> omega).
+    {
+    rewrite /<- plusr_id_r x/.
+    apply /plusr_ltr_r/ >> auto.
+    }
+  witness /squish_bind H __/ >> clear /H/ >> attempt (split >> omega).
+  intro /(Hlt | Hlt)/ >> attempt (split >> omega).
+  1:{
+    apply /squish_ret/ >> attempt (split >> omega).
+    left >> attempt (split >> omega).
+    exists /n/.
+    split >> auto.
+    omega.
+    }
+  so /IH __/ /H/.
+    {
+    omega.
+    }
+  witness /squish_bind H __/ >> clear /H/ >> attempt (split >> omega).
+  intro /(Hleft | Hright)/ >> attempt (split >> omega).
+    {
+    apply /squish_ret/ >> attempt (split >> omega).
+    left >> attempt (split >> omega).
+    hyp /Hleft/.
+    }
+
+    {
+    apply /squish_ret/ >> attempt (split >> omega).
+    right.
+    intro /i Hi/.
+    rewrite /<- Nat.leq_iff_lt_succ in Hi/.
+    rewrite /-> Nat.leq_iff_lt_or_eq in Hi/.
+    destruct /Hi/ /Hi | Hi/ >> auto.
+    subst /i/ >> auto >> attempt (split >> omega).
+    }
+  }
+witness /squish_bind (Hprop N (Nat.leq_refl _)) __/.
+intro /((i Hi Hleft) | Hright)/.
+  {
+  apply /squish_ret/.
+  left.
+  exists /f i/ >> auto.
+  }
+
+  {
+  apply /squish_ret/.
+  right.
+  intro /z Hz/.
+  witness /Stable.dneg_elim_if_stable _# 4 __ (Hf z Hz) __/.
+    {
+    apply /leqr_stable/.
+    }
+  intro /(i Hi Hnear)/.
+  rewrite /-> absr_minusr_upper_bound _# 3 (ltr_impl_leqr _# 2 Hnear)/.
+  rewrite /-> Hright/ >> auto.
+  unfold /divr at 0 0/.
+  rewrite /-> plusr_assoc/.
+  rewrite /<- timesr_dist_plusr_r/.
+  rewrite /-> plusr_self/.
+  rewrite /-> timesr_inverse_r/.
+  rewrite /-> timesr_id_r/.
+  rewrite /<- plusr_minusr_assoc/.
+  rewrite /-> plusr_minusr_swap/.
+  rewrite /-> minusr_self/.
+  rewrite /-> plusr_id_l/.
+  reflexivity.
+  }
+qed ();
+
+
+
+lemma "supremum_exists_cover_sqsq"
+/
+  forall lv (P : real -> U lv) .
+    (forall x . { P x } -> squish (P x))
+    -> (forall e .
+          0 < e
+          -> squish
+               (exists N (f : { n : nat | n <n N } -> real) .
+                  n`0 <n N
+                  & (forall i . i <n N -> P (f i))
+                  & (forall (x : real) .
+                       P x
+                       -> not (not
+                                 (exists (i : nat) . i <n N &d absr (x - f i) < e)))))
+    -> exists c . supremum P c
+/;
+
+inference.
+intro /lv P Hsqsq Hcover/.
+assert /exists c . supremum (fn z . { P z }) c/ /c Hc/.
+  {
+  inference.
+  apply /supremum_exists_cover_symmetrical lv (fn z . { P z })/ >> reduce //.
+    {
+    intro /x/.
+    apply /Q.squash_symmetrical/.
+    }
+  
+    {
+    intro /e Hpose/.
+    witness /squish_bind (Hcover e Hpose) __/.
+    intro /(N f HposN HiP Hnear)/.
+    apply /squish_ret/.
+    existses [/N/, /f/].
+    splitn 2 >> auto.
+    intro /x [Hx]/.
+    unhide.
+    apply /Hnear/ >> auto.
+    }
+  }
+exists /c/.
+unfold /supremum in Hc in concl/.
+split.
+  {
+  intro /x Hx/.
+  apply /Hc/ >> auto.
+  }
+
+  {
+  intro /e He/.
+  so /Hc #2 e He/ /H/.
+  reduce /H/.
+  witness /squish_bind H __/.
+  clear /H/.
+  intro /(x Hxsq Hlt)/.
+  witness /squish_bind (Hsqsq _ Hxsq) __/.
+  intro /Hx/.
+  apply /squish_ret/.
+  existsAuto.
+  }
+qed ();
+
+
+
+lemma "supremum_exists_cover"
+/
+  forall lv (P : real -> U lv) .
+    (forall x . Sqstable.sqstable (P x))
+    -> (forall e .
+          0 < e
+          -> squish
+               (exists N (f : { n : nat | n <n N } -> real) .
+                  n`0 <n N
+                  & (forall i . i <n N -> P (f i))
+                  & (forall (x : real) .
+                       P x
+                       -> not (not
+                                 (exists (i : nat) . i <n N &d absr (x - f i) < e)))))
+    -> exists c . supremum P c
+/;
+
+inference.
+intro /lv P Hstable Hcover/.
+apply /supremum_exists_cover_sqsq/ >> auto.
 intro /x Hsq/.
 apply /squish_ret/.
 exact /Hstable x Hsq/.

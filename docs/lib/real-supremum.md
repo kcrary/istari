@@ -39,6 +39,12 @@ equivalent to the usual definition, but it is stronger constructively.
     supremum_ext : forall (i : level) (P : real -> U i) (b : real) (h h' : supremum P b) .
                       h = h' : supremum P b
 
+    exists_supremum_ext : forall
+                             (i : level)
+                             (P : real -> U i)
+                             (h h' : exists (b : real) . supremum P b) .
+                             h = h' : (exists (b : real) . supremum P b)
+
 Classically, a supremum exists for every nonempty, bounded set.  We
 require an additional condition to make the supremum computable: for
 any `x < y`, either `x` is not an upper bound or `y` is an upper
@@ -57,7 +63,26 @@ is typically false.)
                                      % (forall (z : real) . P z -> z <= y)))
                          -> exists (c : real) . supremum P c
 
-The above includes the technical condition that the predicate defining
+A corollary states that a supremum exists for any nonempty set that
+enjoys a finite cover for any chosen patch size:
+
+    supremum_exists_cover : forall (lv : level) (P : real -> U lv) .
+                               (forall (x : real) . Sqstable.sqstable (P x))
+                               -> (forall (e : real) .
+                                     0 < e
+                                     -> Squish.squish
+                                          (exists (N : nat) (f : { n : nat | n <n N } -> real) .
+                                             n`0 <n N
+                                             & (forall (i : nat) . i <n N -> P (f i))
+                                             & (forall (x : real) .
+                                                  P x
+                                                  -> not
+                                                       (not
+                                                          (exists (i : nat) .
+                                                             i <n N &d absr (x - f i) < e)))))
+                               -> exists (c : real) . supremum P c
+
+The above include the technical condition that the predicate defining
 the set be squash-stable.  That requirement can be weakened:
 
     supremum_exists_sqsq : forall (i : level) (P : real -> U i) (a b : real) .
@@ -71,6 +96,24 @@ the set be squash-stable.  That requirement can be weakened:
                                           % (forall (z : real) . P z -> z <= y)))
                               -> exists (c : real) . supremum P c
 
+    supremum_exists_cover_sqsq : forall (lv : level) (P : real -> U lv) .
+                                    (forall (x : real) . { P x } -> Squish.squish (P x))
+                                    -> (forall (e : real) .
+                                          0 < e
+                                          -> Squish.squish
+                                               (exists
+                                                  (N : nat)
+                                                  (f : { n : nat | n <n N } -> real) .
+                                                  n`0 <n N
+                                                  & (forall (i : nat) . i <n N -> P (f i))
+                                                  & (forall (x : real) .
+                                                       P x
+                                                       -> not
+                                                            (not
+                                                               (exists (i : nat) .
+                                                                  i <n N &d absr (x - f i) < e)))))
+                                    -> exists (c : real) . supremum P c
+
     supremum_exists_symmetrical : forall (i : level) (P : real -> U i) (a b : real) .
                                      (forall (x : real) . Quotient.symmetrical (P x))
                                      -> P a
@@ -82,7 +125,26 @@ the set be squash-stable.  That requirement can be weakened:
                                                  % (forall (z : real) . P z -> z <= y)))
                                      -> exists (c : real) . supremum P c
 
-In this last and most general version, the predicate is required to be
+    supremum_exists_cover_symmetrical : forall (lv : level) (P : real -> U lv) .
+                                           (forall (x : real) . Quotient.symmetrical (P x))
+                                           -> (forall (e : real) .
+                                                 0 < e
+                                                 -> Squish.squish
+                                                      (exists
+                                                         (N : nat)
+                                                         (f : { n : nat | n <n N } -> real) .
+                                                         n`0 <n N
+                                                         & (forall (i : nat) . i <n N -> P (f i))
+                                                         & (forall (x : real) .
+                                                              P x
+                                                              -> not
+                                                                   (not
+                                                                      (exists (i : nat) .
+                                                                         i <n N
+                                                                         &d absr (x - f i) < e)))))
+                                           -> exists (c : real) . supremum P c
+
+In this last and most general versions, the predicate is required to be
 *symmetrical* in the sense of [`Quotient`](quotient.html).  This
 condition holds with considerable generality.  It is required (in
 `infinite_sequence_squish`, below) in order to turn a sequence of

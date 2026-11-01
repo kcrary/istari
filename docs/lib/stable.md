@@ -1,5 +1,7 @@
 # `Stable`
 
+    dneg_intro : forall (i : level) (P : U i) . P -> not (not P)
+
     stable : intersect (i : level) . U i -> U i
            = fn P . not (not P) -> P
 
