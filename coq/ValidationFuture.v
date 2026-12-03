@@ -21,6 +21,7 @@ Require Import Relation.
 Require Import Equivalence.
 Require Import Equivalences.
 Require Import Dynamic.
+Require Import ValidationParam.
 
 
 Hint Rewrite def_fut def_eq def_letnext : prepare.
@@ -532,26 +533,43 @@ Lemma futureArrowIntroEq_valid : futureArrowIntroEq_obligation.
 Proof.
 prepare.
 intros G a b m n ext2 ext1 ext0 Ha Hb Hmn.
-apply (tr_eqtype_convert _#3 (fut (tarrow a b))).
+apply tr_fut_pi_intro; auto.
+eapply (weakening _ [_] []).
   {
-  apply tr_fut_formation.
-  apply tr_tarrow_pi_equal; auto.
+  simpsub.
+  reflexivity.
   }
-apply tr_fut_tarrow_intro; auto.
-Qed.
 
+  {
+  cbn [length Dots.unlift].
+  simpsub.
+  reflexivity.
+  }
+cbn [length Dots.unlift].
+simpsub.
+exact Hb.
+Qed.
 
 
 Lemma futureArrowIntroOf_valid : futureArrowIntroOf_obligation.
 Proof.
 prepare.
 intros G a b m ext2 ext1 ext0 Ha Hb Hm.
-apply (tr_eqtype_convert _#3 (fut (tarrow a b))).
+apply tr_fut_pi_intro; auto.
+eapply (weakening _ [_] []).
   {
-  apply tr_fut_formation.
-  apply tr_tarrow_pi_equal; auto.
+  simpsub.
+  reflexivity.
   }
-apply tr_fut_tarrow_intro; auto.
+
+  {
+  cbn [length Dots.unlift].
+  simpsub.
+  reflexivity.
+  }
+cbn [length Dots.unlift].
+simpsub.
+exact Hb.
 Qed.
 
 
@@ -559,10 +577,313 @@ Lemma futureArrowIntro_valid : futureArrowIntro_obligation.
 Proof.
 prepare.
 intros G a b ext1 ext0 m Ha Hb Hm.
-apply (tr_eqtype_convert _#3 (fut (tarrow a b))).
+apply tr_fut_pi_intro; auto.
+eapply (weakening _ [_] []).
   {
-  apply tr_fut_formation.
-  apply tr_tarrow_pi_equal; auto.
+  simpsub.
+  reflexivity.
   }
-apply tr_fut_tarrow_intro; auto.
+
+  {
+  cbn [length Dots.unlift].
+  simpsub.
+  reflexivity.
+  }
+cbn [length Dots.unlift].
+simpsub.
+exact Hb.
+Qed.
+
+
+Hint Rewrite def_pi : prepare.
+
+
+Lemma futureForallIntroOf_valid : futureForallIntroOf_obligation.
+Proof.
+prepare.
+intros G a b m ext2 ext1 ext0 Ha Hb Hm.
+apply tr_fut_pi_intro; auto.
+Qed.
+
+
+Lemma futureForallIntroEq_valid : futureForallIntroEq_obligation.
+Proof.
+prepare.
+intros G a b m n ext2 ext1 ext0 Ha Hb Hm.
+apply tr_fut_pi_intro; auto.
+Qed.
+
+
+Lemma futureForallIntro_valid : futureForallIntro_obligation.
+Proof.
+prepare.
+intros G a b ext1 ext0 m Ha Hb Hm.
+apply tr_fut_pi_intro; auto.
+Qed.
+
+
+Hint Rewrite def_intersect : prepare.
+
+
+Lemma futureIntersectIntroOf_valid : futureIntersectIntroOf_obligation.
+Proof.
+prepare.
+intros G a b m ext2 ext1 ext0 Ha Hb Hm.
+apply tr_fut_intersect_intro; auto.
+Qed.
+
+
+Lemma futureIntersectIntroEq_valid : futureIntersectIntroEq_obligation.
+Proof.
+prepare.
+intros G a b m n ext2 ext1 ext0 Ha Hb Hm.
+apply tr_fut_intersect_intro; auto.
+Qed.
+
+
+Lemma futureIntersectIntro_valid : futureIntersectIntro_obligation.
+Proof.
+prepare.
+intros G a b ext1 ext0 m Hhyg Ha Hb Hm.
+apply tr_fut_intersect_intro; auto.
+simpsub.
+replace (subst (dot triv sh1) m) with m; auto.
+so (subst_into_absent_single _ _ _ triv Hhyg) as H.
+simpsubin H.
+symmetry.
+exact H.
+Qed.
+
+
+Hint Rewrite def_parametric def_irrelevant : prepare.
+
+
+Lemma tr_fut_parametric_intro :
+  forall G a b m n p1 p2,
+    tr (promote G) (deqtype a a)
+    -> tr (hyp_tm a :: promote G) (deqtype b b)
+    -> tr G (deq p1 p1 (intersect Defined.nonsense (sequal m (subst (dot triv sh1) m))))
+    -> tr G (deq p2 p2 (intersect Defined.nonsense (sequal n (subst (dot triv sh1) n))))
+    -> tr (hyp_tml a :: G) (deq m n (fut b))
+    -> tr G (deq (next (lam (prev m))) (next (lam (prev n))) (fut (Defined.conjoin (pi a b) constfn))).
+Proof.
+intros G a b m n p1 p2 Ha Hb Hirrm Hirrn Hmn.
+assert (tr G (deq (next (prev (subst1 triv m))) (next (prev (subst1 triv n))) (fut (intersect a b)))) as Hof.
+  {
+  apply tr_fut_intersect_intro; auto.
+  simpsub.
+  apply (tr_sequal_equal2 _ _ m _ n); auto.
+    {
+    apply (tr_sequal_eta2 _ (subst sh1 p1) (subst sh1 p1)).
+    eapply (tr_intersect_elim' _ Defined.nonsense (sequal (subst (dot (var 0) (sh 2)) m) (subst (dot triv (sh 2)) m)) _ _ _ (var 0)).
+    2:{
+      apply tr_nonsense_intro.
+      }
+    
+      {
+      eapply (weakening _ [_] []).
+        {
+        cbn [length Dots.unlift].
+        simpsub.
+        auto.
+        }
+    
+        {
+        cbn [length Dots.unlift].
+        simpsub.
+        auto.
+        }
+      cbn [length Dots.unlift].
+      simpsub.
+      cbn [List.app].
+      rewrite -> subst_var0_sh1.
+      exact Hirrm.
+      }
+    
+      {
+      simpsub.
+      rewrite -> subst_var0_sh1; auto.
+      }
+    }
+
+    {
+    apply (tr_sequal_eta2 _ (subst sh1 p2) (subst sh1 p2)).
+    eapply (tr_intersect_elim' _ Defined.nonsense (sequal (subst (dot (var 0) (sh 2)) n) (subst (dot triv (sh 2)) n)) _ _ _ (var 0)).
+    2:{
+      apply tr_nonsense_intro.
+      }
+    
+      {
+      eapply (weakening _ [_] []).
+        {
+        cbn [length Dots.unlift].
+        simpsub.
+        auto.
+        }
+    
+        {
+        cbn [length Dots.unlift].
+        simpsub.
+        auto.
+        }
+      cbn [length Dots.unlift].
+      simpsub.
+      cbn [List.app].
+      rewrite -> subst_var0_sh1.
+      exact Hirrn.
+      }
+    
+      {
+      simpsub.
+      rewrite -> subst_var0_sh1; auto.
+      }
+    }
+  }
+apply (tr_sequal_equal2 _ _ (next (lam (prev (subst (dot triv sh1) m)))) _ (next (lam (prev (subst (dot triv sh1) n))))).
+  {
+  replace (next (lam (prev (subst (dot triv sh1) m)))) with (subst1 (lam (prev (subst (dot triv sh1) m))) (next (var 0))) by (simpsub; reflexivity).
+  replace (next (lam (prev m))) with (subst1 (lam (prev m)) (next (var 0))) by (simpsub; reflexivity).
+  apply tr_sequal_compat.
+  apply tr_sequal_compat_lam.
+  replace (prev (subst (dot triv sh1) m)) with (subst1 (subst (dot triv sh1) m) (prev (var 0))) by (simpsub; reflexivity).
+  replace (prev m) with (subst1 m (prev (var 0))) by (simpsub; reflexivity).
+  apply tr_sequal_compat.
+  apply tr_sequal_symm.
+  eapply irrelevant_elim; eauto.
+  }
+
+  {
+  replace (next (lam (prev (subst (dot triv sh1) n)))) with (subst1 (lam (prev (subst (dot triv sh1) n))) (next (var 0))) by (simpsub; reflexivity).
+  replace (next (lam (prev n))) with (subst1 (lam (prev n)) (next (var 0))) by (simpsub; reflexivity).
+  apply tr_sequal_compat.
+  apply tr_sequal_compat_lam.
+  replace (prev (subst (dot triv sh1) n)) with (subst1 (subst (dot triv sh1) n) (prev (var 0))) by (simpsub; reflexivity).
+  replace (prev n) with (subst1 n (prev (var 0))) by (simpsub; reflexivity).
+  apply tr_sequal_compat.
+  apply tr_sequal_symm.
+  eapply irrelevant_elim; eauto.
+  }
+apply (tr_compute _ _ (subst1 (next (prev (subst1 triv m))) (subst sh1 (fut (Defined.conjoin (pi a b) constfn)))) _ (subst1 (next (prev (subst1 triv m))) (next (lam (prev (var 1))))) _ (subst1 (next (prev (subst1 triv n))) (next (lam (prev (var 1)))))).
+  {
+  simpsub.
+  rewrite -> subst_var0_sh1.
+  apply equiv_refl.
+  }
+
+  {
+  simpsub.
+  apply equiv_next.
+  apply equiv_lam.
+  apply equiv_symm.
+  apply steps_equiv.
+  apply star_one.
+  apply step_prev2.
+  }
+
+  {
+  simpsub.
+  apply equiv_next.
+  apply equiv_lam.
+  apply equiv_symm.
+  apply steps_equiv.
+  apply star_one.
+  apply step_prev2.
+  }
+eapply tr_generalize_eq; eauto.
+simpsub.
+replace (next (lam (prev (var 1)))) with (subst (@under obj 0 (dot (prev (var 0)) sh1)) (next (lam (var 1)))) by (simpsub; reflexivity).
+apply (tr_fut_eta_hyp _ []).
+  {
+  apply tr_intersect_formation; auto.
+  }
+simpsub.
+cbn [List.app].
+apply tr_fut_intro.
+apply tr_conjoin_intro.
+  {
+  apply tr_pi_intro.
+    {
+    cbn.
+    eapply (weakening _ [_] []).
+      {
+      cbn [length Dots.unlift].
+      simpsub.
+      auto.
+      }
+
+      {
+      cbn [length Dots.unlift].
+      simpsub.
+      auto.
+      }
+    cbn [length Dots.unlift].
+    simpsub.
+    exact Ha.
+    }
+  cbn.
+  fold (promote G).
+  eapply (tr_intersect_elim' _#6 (var 0)).
+    {
+    eapply hypothesis; eauto using index_S, index_0.
+    simpsub.
+    cbn [Nat.add].
+    reflexivity.
+    }
+
+    {
+    eapply hypothesis; eauto using index_0.
+    simpsub.
+    reflexivity.
+    }
+  simpsub.
+  reflexivity.
+  }
+
+  {
+  apply tr_constfn_intro.
+    {
+    simpsub.
+    apply tr_sequal_intro.
+    }
+
+    {
+    simpsub.
+    apply tr_sequal_intro.
+    }
+  }
+Qed.
+
+
+Lemma futureParametricIntroOf_valid : futureParametricIntroOf_obligation.
+Proof.
+prepare.
+intros G a b m ext4 ext3 p ext0 Ha Hb Hirrm Hmn.
+eapply tr_fut_parametric_intro; eauto.
+Qed.
+
+
+Lemma futureParametricIntroEq_valid : futureParametricIntroEq_obligation.
+Proof.
+prepare.
+intros G a b m n ext4 ext3 p1 p2 ext0 Ha Hb Hirrm Hirrn Hmn.
+eapply tr_fut_parametric_intro; eauto.
+Qed.
+
+
+Lemma futureParametricIntro_valid : futureParametricIntro_obligation.
+Proof.
+prepare.
+intros G a b ext1 ext0 m Hhyg Ha Hb Hm.
+assert (tr G (deq triv triv (intersect Defined.nonsense (sequal m (subst (dot triv sh1) m))))) as Hirr.
+  {
+  apply tr_intersect_intro.
+    {
+    apply tr_nonsense_formation.
+    }
+  simpsub.
+  setoid_rewrite <- (subst_into_absent_single _ _ _ triv Hhyg) at 1.
+  simpsub.
+  apply tr_sequal_intro.
+  }
+eapply tr_fut_parametric_intro; eauto.
 Qed.

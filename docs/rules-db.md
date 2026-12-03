@@ -2283,6 +2283,99 @@ Human-readable rules, using explicit variables, are given
       promote(G) |- istp B
       G, (later) A |- future B[^1] ext M
 
+- `futureForallIntroOf A B M`
+
+      G |- of (future (forall A (fn . B))) (next (fn . M #prev))
+      >>
+      promote(G) |- istp A
+      promote(G), A |- istp B
+      G, (later) A |- of (future B) M
+
+- `futureForallIntroEq A B M N`
+
+      G |- eq (future (forall A (fn . B))) (next (fn . M #prev)) (next (fn . N #prev))
+      >>
+      promote(G) |- istp A
+      promote(G), A |- istp B
+      G, (later) A |- eq (future B) M N
+
+- `futureForallIntro A B`
+
+      G |- future (forall A (fn . B)) ext next (fn . M #prev)
+      >>
+      promote(G) |- istp A
+      promote(G), A |- istp B
+      G, (later) A |- future B ext M
+
+- `futureIntersectIntroOf A B M`
+
+      G |- of (future (intersect A (fn . B))) (next (M #prev))
+      >>
+      promote(G) |- istp A
+      promote(G), A |- istp B
+      G, (later) A |- of (future B) M[^1]
+
+- `futureIntersectIntroEq A B M N`
+
+      G |- eq (future (intersect A (fn . B))) (next (M #prev)) (next (N #prev))
+      >>
+      promote(G) |- istp A
+      promote(G), A |- istp B
+      G, (later) A |- eq (future B) M[^1] N[^1]
+
+- `futureIntersectIntro A B`
+
+      G |- future (intersect A (fn . B)) ext next (M[() . id] #prev)
+      >>
+      promote(G) |- istp A
+      promote(G), A |- istp B
+      G, (later hidden) A |- future B ext M
+
+- `futureParametricIntroOf A B M`
+
+      G |- of (future (parametric A (fn . B))) (next (fn . M #prev))
+      >>
+      promote(G) |- istp A
+      promote(G), A |- istp B
+      G |- irrelevant (fn . M)
+      G, (later) A |- of (future B) M
+
+- `futureParametricIntroEq A B M N`
+
+      G |- eq (future (parametric A (fn . B))) (next (fn . M #prev)) (next (fn . N #prev))
+      >>
+      promote(G) |- istp A
+      promote(G), A |- istp B
+      G |- irrelevant (fn . M)
+      G |- irrelevant (fn . N)
+      G, (later) A |- eq (future B) M N
+
+- `futureParametricIntro A B`
+
+      G |- future (parametric A (fn . B)) ext next (fn . M #prev)
+      >>
+      promote(G) |- istp A
+      promote(G), A |- istp B
+      G, (later hidden) A |- future B ext M
+
+- `kindReversible A I K`
+
+      G |- squash (exists K (fn . eq (future K[^1]) A[^1] (next 0)))
+      >>
+      G |- of (kind I) K
+      G |- of (future K) A
+
+- `integerReversible M`
+
+      G |- squash (exists integer (fn . eq (future integer) M[^1] (next 0)))
+      >>
+      G |- of (future integer) M
+
+- `symbolReversible M`
+
+      G |- squash (exists symbol (fn . eq (future symbol) M[^1] (next 0)))
+      >>
+      G |- of (future symbol) M
 
 
 ### Future functions

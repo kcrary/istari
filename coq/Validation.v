@@ -132,6 +132,7 @@ Require Import ValidationOf.
 Require Import ValidationParam.
 Require Import ValidationPartial.
 Require Import ValidationPi.
+Require Import ValidationReversible.
 Require Import ValidationQuotient.
 Require Import ValidationSet.
 Require Import ValidationSequal.
@@ -476,6 +477,18 @@ exact futureIsquashSwap_valid.
 exact futureArrowIntroOf_valid.
 exact futureArrowIntroEq_valid.
 exact futureArrowIntro_valid.
+exact futureForallIntroOf_valid.
+exact futureForallIntroEq_valid.
+exact futureForallIntro_valid.
+exact futureIntersectIntroOf_valid.
+exact futureIntersectIntroEq_valid.
+exact futureIntersectIntro_valid.
+exact futureParametricIntroOf_valid.
+exact futureParametricIntroEq_valid.
+exact futureParametricIntro_valid.
+exact kindReversible_valid.
+exact integerReversible_valid.
+exact symbolReversible_valid.
 exact recKind_valid.
 exact recKindEq_valid.
 exact recForm_valid.

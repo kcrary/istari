@@ -1,0 +1,440 @@
+
+File.import "bool-load.iml";
+File.import "function-load.iml";
+File.import "integer-load.iml";
+File.import "irrelevance-load.iml";
+File.import "sqstable-load.iml";
+File.import "symbol-load.iml";
+
+openModule /Function/;
+
+beginModule "Reversibility";
+
+
+
+define /reversible a/
+/
+  forall (x : future a) . { exists (y : a) . x = next y : future a }
+
+//
+  intersect i . U i -> U i
+/;
+
+unfold /reversible/.
+typecheck.
+qed ();
+
+
+
+lemma "reversible_respects_subpollent"
+/
+  forall i (a b : U i) .
+    subpollent b a
+    -> reversible a
+    -> reversible b
+/;
+
+inference.
+unfold /reversible at all/.
+intro /i a b Hab Hrev [x]/.
+destruct /Hab/ /g f Hfg/.
+so /Hrev (next (g x))/ /[(y Heq)]/.
+injection /Heq/.
+destruct /0/ /[Heq']/.
+split.
+exists /f y/.
+extensionality.
+reduce //.
+rewrite /<- Heq'/.
+auto.
+qed ();
+
+
+
+lemma "kind_reversible"
+/
+  forall (i : level) (k : Kind i) . reversible k
+/;
+
+intro /i k/.
+unfold /reversible/.
+intro /x/.
+RuleTactic.kindReversible (parseCurr /x/) (parseCurr /i/) >> auto.
+qed ();
+
+
+
+lemma "integer_reversible"
+/
+  reversible integer
+/;
+
+unfold /reversible/.
+intro /x/.
+RuleTactic.integerReversible (parseCurr /x/).
+hypof.
+qed ();
+
+
+
+lemma "symbol_reversible"
+/
+  reversible Symbol.symbol
+/;
+
+unfold /reversible/.
+intro /x/.
+RuleTactic.symbolReversible (parseCurr /x/).
+hypof.
+qed ();
+
+
+
+lemma "nat_reversible"
+/
+  reversible nat
+/;
+
+apply /reversible_respects_subpollent _ integer/.
+1:{
+  apply /integer_reversible/.
+  }
+unfold /subpollent/.
+exists /Integer.nat_to_integer/.
+unfold /split_injective/.
+exists /Integer.integer_to_nat/.
+intro /x/.
+apply /Integer.nat_to_integer_inv/.
+qed ();
+
+
+
+lemma "bool_reversible"
+/
+  reversible bool
+/;
+
+apply /reversible_respects_subpollent _ integer/.
+1:{
+  apply /integer_reversible/.
+  }
+unfold /subpollent/.
+exists /fn x . if x then z`1 else z`0/.
+unfold /split_injective/.
+exists /Integer.eqzb z`1/.
+intro /x/.
+destruct /x/ /|/ >> reduce // >> auto.
+qed ();
+
+
+
+lemma "unit_reversible"
+/
+  reversible unit
+/;
+
+unfold /reversible/.
+intro /[x]/.
+split.
+exists /()/.
+compat.
+extensionality.
+qed ();
+
+
+
+lemma "univ_reversible"
+/
+  forall (i : level) . reversible (U i)
+/;
+
+intro /i/.
+apply /kind_reversible/.
+qed ();
+
+
+
+lemma "prod_reversible"
+/
+  forall i (a b : U i) .
+    reversible a
+    -> reversible b
+    -> reversible (a & b)
+/;
+
+inference.
+unfold /reversible at all/.
+intro /i a b Ha Hb x/.
+destruct /x/ /[x]/.
+so /Ha (next (x #1))/ /[(y Heqy)]/.
+so /Hb (next (x #2))/ /[(z Heqz)]/.
+split.
+exists /(y, z)/.
+injection /Heqy/.
+injection /Heqz/.
+reintro /Heqy' Heqz'/.
+destruct /Heqy'/ /[Heqy']/.
+destruct /Heqz'/ /[Heqz']/.
+compat.
+extensionality >> auto.
+qed ();
+
+
+
+lemma "exists_reversible"
+/
+  forall i (a : U i) (b : a -> U i) .
+    reversible a
+    -> (forall (x : a) . reversible (b x))
+    -> reversible (exists (x : a) . b x)
+/;
+
+inference.
+unfold /reversible at all/.
+intro /i a b Ha Hb [x]/.
+so /Ha (next (x #1))/ /[(y Heqy)]/.
+injection /Heqy/.
+destruct /0/ /[Heqy']/.
+so /Hb y (next (x #2))/ /[(z Heqz)]/.
+injection /Heqz/.
+destruct /0/ /[Heqz']/.
+split.
+exists /(y, z)/.
+compat.
+extensionality >> auto.
+reduce //.
+eqtp /b y/ >> auto.
+qed ();
+
+
+
+lemma "set_reversible"
+/
+  forall i (a : U i) (b : a -> U i) .
+    reversible a
+    -> (forall (x : a) . reversible (b x))
+    -> reversible { x : a | b x }
+/;
+
+inference.
+unfold /reversible at all/.
+intro /i a b Ha Hb [x]/.
+so /Ha (next x)/ /[(y Heqy)]/.
+injection /Heqy/.
+destruct /0/ /[Heqy']/.
+assert /{ future (b x) }/ /[H]/.
+  {
+  RuleTactic.squashFutureSwap >> auto.
+  split.
+  destruct /x/ /[x Hx]/.
+  split.
+  hyp /Hx/.
+  }
+unhide.
+destruct /H/ /[w]/.
+so /Hb y (next w)/ /[(z Heqz)]/.
+injection /Heqz/.
+destruct /0/ /[Heqz']/.
+split.
+exists /y/.
+compat.
+extensionality >> auto.
+qed ();
+
+
+
+lemma "squash_reversible"
+/
+  forall i (a : U i) .
+    reversible a
+    -> reversible { a }
+/;
+
+inference.
+intro /i a Hrev/.
+unfold /squash/.
+apply /set_reversible/ >> auto.
+apply /unit_reversible/.
+qed ();
+
+
+
+lemma "sum_reversible"
+/
+  forall i (a b : U i) .
+    reversible a
+    -> reversible b
+    -> reversible (a % b)
+/;
+
+inference.
+intro /i a b Hreva Hrevb/.
+assert /reversible (exists (x : bool) . if x then a else b)/ /Hrev/.
+  {
+  apply /exists_reversible/.
+    {
+    apply /bool_reversible/.
+    }
+  intro /x/ >> destruct /x/ /|/ >> reduce // >> auto.
+  }
+clear /Hreva Hrevb/.
+witness /reversible_respects_subpollent _# 3 __ Hrev/.
+unfold /subpollent/.
+exists /fn x . case x of | inl y . (true, y) | inr y . (false, y)/.
+unfold /split_injective/.
+existsRaw /fn x . if x #1 then inl (x #2) else inr (x #2)/ >> auto.
+  {
+  introOf /x/.
+  destruct /x/ /(|) z/ >> reduce /z concl/ >> auto.
+  }
+intro /x/.
+destruct /x/ /y | y/ >> reduce // >> auto.
+qed ();
+
+
+
+lemma "future_reversible"
+/
+  forall i . forallfut (a : U i) .
+    future (reversible a)
+    -> reversible (future a)
+/;
+
+inference.
+unfold /reversible at all/.
+intro /i a [Hrev] [x]/.
+assert /squash (future (exists (y : a) . x = next y : future a))/ /[H]/.
+  {
+  RuleTactic.squashFutureSwap >> auto.
+  }
+unhide.
+destruct /H/ /[H]/.
+split.
+exists /next (H #1)/.
+compat.
+destruct /H/ /(y Heq)/.
+reduce //.
+hyp /Heq/.
+qed ();
+
+
+
+lemma "forall_squash_reversible"
+/
+  forall i (a : U i) (b : a -> U i) .
+    (forall (x : a) . reversible (b x))
+    -> reversible (forall (x : a) . { b x })
+/;
+
+inference.
+unfold /reversible at all/.
+intro /i a b Hrev [f]/.
+split.
+assert /forall (x : a) . { b x }/ /g/.
+  {
+  intro /x/.
+  assert /squash (future (b x))/ /[H]/.
+    {
+    RuleTactic.squashFutureSwap >> auto.
+    }
+  unhide.
+  destruct /H/ /[y]/.
+  so /Hrev x (next y)/ /[(z _)]/.
+  auto.
+  }
+exists /g/.
+compat.
+introEq /x/.
+extensionality.
+qed ();
+
+
+
+lemma "arrow_squash_reversible"
+/
+  forall i (a b : U i) .
+    reversible b
+    -> reversible (a -> { b })
+/;
+
+inference.
+intro /i a b Hrev/.
+unfold /arrow/.
+apply /forall_squash_reversible/ >> auto.
+qed ();
+
+
+
+lemma "future_intersect_commute_reverse"
+/
+  forall i (a : U i) (b : a -> U i) .
+    reversible a
+    -> (intersect (x : a) . future (b x))
+    -> future (intersect (x : a) . b x)
+/;
+
+inference.
+intro /i a b Hrev Hfutb/.
+RuleTactic.futureIntersectIntro >> auto.
+reintro /x/.
+exactRaw /Hfutb/.
+unfold /reversible in Hrev/.
+so /Hrev (next x)/ /[(y Heq)]/.
+injection /Heq/.
+destruct /0/ /[Heq']/.
+fold /Hfutb ap y/.
+typecheck.
+auto.
+qed ();
+
+
+
+lemma "future_parametric_commute_reverse"
+/
+  forall i (a : U i) (b : a -> U i) .
+    reversible a
+    -> (parametric (x : a) . future (b x))
+    -> future (parametric (x : a) . b x)
+/;
+
+inference.
+intro /i a b Hrev Hfutb/.
+RuleTactic.futureParametricIntro >> auto.
+reintro /x/.
+exactRaw /Hfutb Irrelevance.unavailable/.
+unfold /reversible in Hrev/.
+so /Hrev (next x)/ /[(y Heq)]/.
+injection /Heq/.
+destruct /0/ /[Heq']/.
+fold /Hfutb Ap y/.
+typecheck.
+auto.
+qed ();
+
+
+
+lemma "future_forall_commute_reverse_sqstable"
+/
+  forall i (a : U i) (b : a -> U i) .
+    reversible a
+    -> (forall (x : a) . Sqstable.sqstable (b x))
+    -> (forall (x : a) . future (b x))
+    -> future (forall (x : a) . b x)
+/;
+
+inference.
+intro /i a b Hrev Hstable Hfutb/.
+RuleTactic.futureForallIntro >> auto.
+squashConcl >> auto.
+unfold /reversible in Hrev/.
+so /Hrev (next x)/ /[(y Heq)]/.
+injection /Heq/.
+destruct /0/ /[Heq']/.
+split.
+exact /Hfutb y/.
+auto.
+qed ();
+
+
+
+endModule ();

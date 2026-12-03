@@ -44,6 +44,7 @@ Parameter symbol : Type.
 Parameter symbol_eqb : symbol -> symbol -> bool.
 
 Axiom symbol_eqb_spec : forall x y, symbol_eqb x y = true <-> x = y.
+Axiom symbol_nonempty : exists (x : symbol), True.
 
 
 

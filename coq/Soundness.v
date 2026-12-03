@@ -27,6 +27,7 @@ Require Import SoundPi.
 Require Import SoundPositive.
 Require Import SoundQuotient.
 Require Import SoundRec.
+Require Import SoundReversible.
 Require Import SoundSequal.
 Require Import SoundSet.
 Require Import SoundSigma.
@@ -117,7 +118,10 @@ intros; eapply sound_fut_elim_eqtype; eauto; done.
 intros; eapply sound_fut_eta; eauto; done.
 intros; eapply sound_fut_eta_hyp; eauto; done.
 intros; eapply sound_fut_ext; eauto; done.
-intros; eapply sound_fut_tarrow_intro; eauto; done.
+intros; eapply sound_fut_pi_intro; eauto; done.
+intros; eapply sound_fut_intersect_intro; eauto; done.
+intros; eapply sound_kind_reversible; eauto; done.
+intros; eapply sound_nativetp_reversible; eauto; done.
 intros; eapply sound_semifut_formation; eauto; done.
 intros; eapply sound_semifut_formation_univ; eauto; done.
 intros; eapply sound_semifut_intro; eauto; done.

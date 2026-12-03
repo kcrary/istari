@@ -1,5 +1,14 @@
 # Change log
 
+#### Development version
+
+- Added rules `futureForallIntroOf`, `futureForallIntroEq`,
+  `futureForallIntro`, `futureIntersectIntroOf`, `futureIntersectIntroEq`,
+  `futureIntersectIntro`, `futureParametricIntroOf`,
+  `futureParametricIntroEq`, `futureParametricIntro`,
+  `kindReversible`, `integerReversible`, `symbolReversible`.
+
+
 #### 1.3c
 
 - Overhauled arithmetic overloading.

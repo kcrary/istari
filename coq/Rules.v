@@ -444,12 +444,31 @@ Inductive tr : @context obj -> judgement -> Prop :=
       -> tr G (deq (next (prev m)) (next (prev n)) (fut a))
       -> tr G (deq m n (fut a))
 
-| tr_fut_tarrow_intro :
+| tr_fut_pi_intro :
     forall G a b m n,
       tr (promote G) (deqtype a a)
-      -> tr (promote G) (deqtype b b)
-      -> tr (cons (hyp_tml a) G) (deq m n (fut (subst sh1 b)))
-      -> tr G (deq (next (lam (prev m))) (next (lam (prev n))) (fut (tarrow a b)))
+      -> tr (hyp_tm a :: promote G) (deqtype b b)
+      -> tr (hyp_tml a :: G) (deq m n (fut b))
+      -> tr G (deq (next (lam (prev m))) (next (lam (prev n))) (fut (pi a b)))
+
+| tr_fut_intersect_intro :
+    forall G a b m n,
+      tr (promote G) (deqtype a a)
+      -> tr (hyp_tm a :: promote G) (deqtype b b)
+      -> tr (hyp_tml a :: G) (deq (subst sh1 m) (subst sh1 n) (fut b))
+      -> tr G (deq (next (prev m)) (next (prev n)) (fut (intersect a b)))
+
+| tr_kind_reversible :
+    forall G lv k a,
+      tr G (deq k k (kind lv))
+      -> tr G (deq a a (fut k))
+      -> tr G (deq triv triv (squash (sigma k (equal (fut (subst sh1 k)) (subst sh1 a) (next (var 0))))))
+
+| tr_nativetp_reversible :
+    forall A f G m,
+      A
+      -> tr G (deq m m (fut (nativetp A f)))
+      -> tr G (deq triv triv (squash (sigma (nativetp A f) (equal (fut (nativetp A f)) (subst sh1 m) (next (var 0))))))
 
 (* Semifut *)
 

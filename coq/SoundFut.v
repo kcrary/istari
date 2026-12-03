@@ -1435,17 +1435,21 @@ Qed.
 Require Import SemanticsPi.
 Require Import Truncate.
 Require Import Ceiling.
+Require Import SoundUtil.
+Require Import ProperDownward.
+Require Import Urelsp.
 
-Lemma sound_fut_tarrow_intro :
+
+Lemma sound_fut_pi_intro :
   forall G a b m n,
     pseq (promote G) (deqtype a a)
-    -> pseq (promote G) (deqtype b b)
-    -> pseq (cons (hyp_tml a) G) (deq m n (fut (subst sh1 b)))
-    -> pseq G (deq (next (lam (prev m))) (next (lam (prev n))) (fut (tarrow a b))).
+    -> pseq (hyp_tm a :: promote G) (deqtype b b)
+    -> pseq (hyp_tml a :: G) (deq m n (fut b))
+    -> pseq G (deq (next (lam (prev m))) (next (lam (prev n))) (fut (pi a b))).
 Proof.
 intros G a b m n.
 revert G.
-refine (seq_pseq_promote 4 [] a [] b [hyp_emp] m [hyp_emp] n 3 true [] _ true [] _ false [_] _ _ _); cbn.
+refine (seq_pseq_promote 4 [] a [hyp_emp] b [hyp_emp] m [hyp_emp] n 3 true [] _ true [_] _ false [_] _ _ _); cbn.
 intros G Hcla Hclb Hclm Hcln Hseqa Hseqb Hseqmn.
 rewrite -> seq_eqtype in Hseqa, Hseqb.
 rewrite -> seq_deq in Hseqmn |- *.
@@ -1460,12 +1464,14 @@ destruct i as [| i].
     apply interp_eval_refl.
     apply interp_fut_zero.
     prove_hygiene.
+    eapply subst_closub_under_permit; eauto.
     }
 
     {
     apply interp_eval_refl.
     apply interp_fut_zero.
     prove_hygiene.
+    eapply subst_closub_under_permit; eauto.
     }
 
     {
@@ -1533,134 +1539,765 @@ destruct i as [| i].
   }
 so (pwctx_promote _#4 Hs) as Hs'.
 so (Hseqa _#3 Hs') as (A & Hal & Har & _).
-so (Hseqb _#3 Hs') as (B & Hbl & Hbr & _).
-exists (iufut stop (S i) (iuarrow stop i A B)).
-simpsub.
-do2 2 split.
+exploit (extract_functional toppg i (den A) (subst (under 1 s) b) (subst (under 1 s') b)) as H. 
   {
-  apply interp_eval_refl.
-  apply interp_fut.
-  apply interp_eval_refl.
-  apply interp_tarrow; auto.
+  setoid_rewrite -> (basic_impl_iutruncate _#6 Hal) at 1.
+  cbn.
+  reflexivity.
   }
 
   {
-  apply interp_eval_refl.
-  apply interp_fut.
-  apply interp_eval_refl.
-  apply interp_tarrow; auto.
+  eapply subst_closub_under_permit; eauto.
   }
-assert (forall m n,
-         hygiene (permit (ctxpred G)) m
-         -> hygiene (permit (ctxpred G)) n
-         -> (forall i s s',
-               pwctx i s s' (cons (hyp_tml a) G)
-               -> exists R, 
-                    interp toppg true i (fut (subst (compose sh1 s) b)) R
-                    /\ rel (den R) i (subst s m) (subst s' n))
-         -> rel (den (iufut stop (S i) (iuarrow stop i A B))) (S i)
-              (next (lam (prev (subst (under 1 s) m))))
-              (next (lam (prev (subst (under 1 s') n))))) as Hprop.
+
+  {
+  eapply subst_closub_under_permit; eauto.
+  }
+
   {
   clear m n Hclm Hcln Hseqmn.
-  intros m n Hclm Hcln Hseqmn.
-  cbn.
-  exists (lam (prev (subst (under 1 s) m))).
-  exists (lam (prev (subst (under 1 s') n))).
-  do2 5 split; auto using star_refl.
-    {
-    prove_hygiene.
-    eapply subst_closub_under_permit; eauto.
-    }
-
-    {
-    prove_hygiene.
-    eapply subst_closub_under_permit; eauto.
-    }
-  intros _.
-  cbn [pred].
-  exists (prev (subst (under 1 s) m)).
-  exists (prev (subst (under 1 s') n)).
-  do2 5 split; auto using star_refl.
-    {
-    prove_hygiene.
-    eapply subst_closub_under_permit; eauto.
-    }
-
-    {
-    prove_hygiene.
-    eapply subst_closub_under_permit; eauto.
-    }
-  intros j p q Hj Hpq.
-  so (urel_closed _#5 Hpq) as (Hclp & Hclq).
+  intros j m p Hmp.
   simpsub.
-  exploit (Hseqmn (S j) (dot p s) (dot q s')) as (R & Hl & Hmn).
+  so (basic_member_index _#9 Hal Hmp) as Hj.
+  assert (pwctx j (dot m s) (dot p s') (hyp_tm a :: promote G)) as Hs''.
     {
-    apply pwctx_cons_tml_seq; auto.
+    apply pwctx_cons_tm_seq.
       {
-      apply (pwctx_downward (S i)); auto.
-      omega.
+      apply (pwctx_downward i); auto.
       }
-  
+
       {
-      intros _.
-      cbn [pred].
       apply (seqhyp_tm _#5 (iutruncate (S j) A)).
         {
-        eapply ProperDownward.basic_downward; eauto.
+        apply (basic_downward _#3 i); auto.
         }
-  
+
         {
-        eapply ProperDownward.basic_downward; eauto.
+        apply (basic_downward _#3 i); auto.
         }
-  
+
         {
         split; auto.
         }
       }
-  
+
       {
       intros k t t' Ht.
       so (Hseqa _#3 Ht) as (R & Hl & Hr & _).
       eauto.
       }
     }
-  simpsubin Hl.
-  invert (basic_value_inv _#6 value_fut Hl).
-  intros B' Hbl' <-.
-  so (interp_fun _#7 (ProperDownward.basic_downward _#7 Hj Hbl) Hbl').
-  subst B'.
-  cut (rel (ceiling (S j) (den B)) j (prev (subst (dot p s) m)) (prev (subst (dot q s') n))).
+  so (Hseqb _#3 Hs'') as (B & Hbl & Hbr & _).
+  eauto.
+  }
+destruct H as (B & Hbl & Hbr).
+exists (iufut stop (S i) (iupi stop i A B)).
+simpsub.
+do2 2 split.
+  {
+  apply interp_eval_refl.
+  apply interp_fut.
+  apply interp_eval_refl.
+  apply interp_pi; auto.
+  }
+
+  {
+  apply interp_eval_refl.
+  apply interp_fut.
+  apply interp_eval_refl.
+  apply interp_pi; auto.
+  }
+assert (forall j p q,
+          j <= i
+          -> rel (den A) j p q
+          -> pwctx (S j) (dot p s) (dot q s') (hyp_tml a :: G)) as Hsext.
+  {
+  intros j p q Hj Hpq.
+  so (urel_closed _#5 Hpq) as (Hclp & Hclq).
+  apply pwctx_cons_tml_seq; auto.
     {
-    intros (_ & H).
-    exact H.
+    apply (pwctx_downward (S i)); auto.
+    omega.
     }
-  apply (fut_action_prev stop (S j)).
-  cbn in Hmn.
-  exact Hmn.
+
+    {
+    intros _.
+    cbn.
+    apply (seqhyp_tm _#5 (iutruncate (S j) A)).
+      {
+      apply (basic_downward _#3 i); auto.
+      }
+
+      {
+      apply (basic_downward _#3 i); auto.
+      }
+
+      {
+      split; auto.
+      }
+    }
+
+    {
+    intros k t t' Ht.
+    so (Hseqa _#3 Ht) as (R & Hl & Hr & _).
+    eauto.
+    }
   }
 do2 2 split.
   {
-  apply Hprop; auto.
-  intros j t t' Ht.
-  so (Hseqmn _#3 Ht) as (R & Hl & _ & Hm & _).
-  simpsubin Hl.
-  eauto.
+  exists (lam (prev (subst (under 1 s) m))).
+  exists (lam (prev (subst (under 1 s') m))).
+  do2 5 split; auto using star_refl; try prove_hygiene.
+    {
+    eapply subst_closub_under_permit; eauto.
+    }
+
+    {
+    eapply subst_closub_under_permit; eauto.
+    }
+  intros _.
+  cbn [pred].
+  exists (prev (subst (under 1 s) m)).
+  exists (prev (subst (under 1 s') m)).
+  simpsub.
+  do2 5 split; auto using star_refl; try prove_hygiene.
+    {
+    eapply subst_closub_under_permit; eauto.
+    }
+
+    {
+    eapply subst_closub_under_permit; eauto.
+    }
+  intros j p q Hj Hpq.
+  so (urel_closed _#5 Hpq) as (Hclp & Hclq).
+  so (Hseqmn _#3 (Hsext _#3 Hj Hpq)) as (FB & Hfbl & Hfbr & Hm & Hn & Hmn).
+  simpsubin Hfbl.
+  invert (basic_value_inv _#6 value_fut Hfbl).
+  intros Bx Hbxl <-.
+  cbn in Hm.
+  decompose Hm.
+  intros r t _ _ _ Hstepsr Hstepst H.
+  so (H (Nat.lt_0_succ _)) as Hrt.
+  clear H.
+  cbn [pred] in Hrt.
+  invert Hbl.
+  intros _ _ Hact.
+  so (Hact _#3 Hj Hpq) as Hbxl'.
+  simpsubin Hbxl'.
+  so (basic_fun _#7 Hbxl Hbxl') as Heq.
+  rewrite <- Heq.
+  simpsub.
+  refine (urel_equiv _#7 _ _ _ _ Hrt); try prove_hygiene.
+    {
+    eapply hygiene_subst; eauto.
+    intros k Hk.
+    destruct k as [| k].
+      {
+      simpsub.
+      auto.
+      }
+    
+      {
+      simpsub.
+      eapply project_closub; eauto.
+      }
+    }
+   
+    {
+    eapply hygiene_subst; eauto.
+    intros k Hk.
+    destruct k as [| k].
+      {
+      simpsub.
+      auto.
+      }
+    
+      {
+      simpsub.
+      eapply project_closub; eauto.
+      }
+    }
+
+    {
+    apply equiv_symm.
+    eapply equiv_trans.
+      {
+      apply equiv_prev.
+      apply steps_equiv; eauto.
+      }
+    apply steps_equiv.
+    apply star_one.
+    apply step_prev2.
+    }
+
+    {
+    apply equiv_symm.
+    eapply equiv_trans.
+      {
+      apply equiv_prev.
+      apply steps_equiv; eauto.
+      }
+    apply steps_equiv.
+    apply star_one.
+    apply step_prev2.
+    }
   }
 
   {
-  apply Hprop; auto.
-  intros j t t' Ht.
-  so (Hseqmn _#3 Ht) as (R & Hl & _ & _ & Hn & _).
-  simpsubin Hl.
-  eauto.
+  exists (lam (prev (subst (under 1 s) n))).
+  exists (lam (prev (subst (under 1 s') n))).
+  do2 5 split; auto using star_refl; try prove_hygiene.
+    {
+    eapply subst_closub_under_permit; eauto.
+    }
+
+    {
+    eapply subst_closub_under_permit; eauto.
+    }
+  intros _.
+  cbn [pred].
+  exists (prev (subst (under 1 s) n)).
+  exists (prev (subst (under 1 s') n)).
+  simpsub.
+  do2 5 split; auto using star_refl; try prove_hygiene.
+    {
+    eapply subst_closub_under_permit; eauto.
+    }
+
+    {
+    eapply subst_closub_under_permit; eauto.
+    }
+  intros j p q Hj Hpq.
+  so (urel_closed _#5 Hpq) as (Hclp & Hclq).
+  so (Hseqmn _#3 (Hsext _#3 Hj Hpq)) as (FB & Hfbl & Hfbr & Hm & Hn & Hmn).
+  simpsubin Hfbl.
+  invert (basic_value_inv _#6 value_fut Hfbl).
+  intros Bx Hbxl <-.
+  cbn in Hn.
+  decompose Hn.
+  intros r t _ _ _ Hstepsr Hstepst H.
+  so (H (Nat.lt_0_succ _)) as Hrt.
+  clear H.
+  cbn [pred] in Hrt.
+  invert Hbl.
+  intros _ _ Hact.
+  so (Hact _#3 Hj Hpq) as Hbxl'.
+  simpsubin Hbxl'.
+  so (basic_fun _#7 Hbxl Hbxl') as Heq.
+  rewrite <- Heq.
+  simpsub.
+  refine (urel_equiv _#7 _ _ _ _ Hrt); try prove_hygiene.
+    {
+    eapply hygiene_subst; eauto.
+    intros k Hk.
+    destruct k as [| k].
+      {
+      simpsub.
+      auto.
+      }
+    
+      {
+      simpsub.
+      eapply project_closub; eauto.
+      }
+    }
+   
+    {
+    eapply hygiene_subst; eauto.
+    intros k Hk.
+    destruct k as [| k].
+      {
+      simpsub.
+      auto.
+      }
+    
+      {
+      simpsub.
+      eapply project_closub; eauto.
+      }
+    }
+
+    {
+    apply equiv_symm.
+    eapply equiv_trans.
+      {
+      apply equiv_prev.
+      apply steps_equiv; eauto.
+      }
+    apply steps_equiv.
+    apply star_one.
+    apply step_prev2.
+    }
+
+    {
+    apply equiv_symm.
+    eapply equiv_trans.
+      {
+      apply equiv_prev.
+      apply steps_equiv; eauto.
+      }
+    apply steps_equiv.
+    apply star_one.
+    apply step_prev2.
+    }
   }
 
   {
-  apply Hprop; auto.
-  intros j t t' Ht.
-  so (Hseqmn _#3 Ht) as (R & Hl & _ & _ & _ & Hmn).
-  simpsubin Hl.
+  exists (lam (prev (subst (under 1 s) m))).
+  exists (lam (prev (subst (under 1 s') n))).
+  do2 5 split; auto using star_refl; try prove_hygiene.
+    {
+    eapply subst_closub_under_permit; eauto.
+    }
+
+    {
+    eapply subst_closub_under_permit; eauto.
+    }
+  intros _.
+  cbn [pred].
+  exists (prev (subst (under 1 s) m)).
+  exists (prev (subst (under 1 s') n)).
+  simpsub.
+  do2 5 split; auto using star_refl; try prove_hygiene.
+    {
+    eapply subst_closub_under_permit; eauto.
+    }
+
+    {
+    eapply subst_closub_under_permit; eauto.
+    }
+  intros j p q Hj Hpq.
+  so (urel_closed _#5 Hpq) as (Hclp & Hclq).
+  so (Hseqmn _#3 (Hsext _#3 Hj Hpq)) as (FB & Hfbl & Hfbr & Hm & Hn & Hmn).
+  simpsubin Hfbl.
+  invert (basic_value_inv _#6 value_fut Hfbl).
+  intros Bx Hbxl <-.
+  cbn in Hmn.
+  decompose Hmn.
+  intros r t _ _ _ Hstepsr Hstepst H.
+  so (H (Nat.lt_0_succ _)) as Hrt.
+  clear H.
+  cbn [pred] in Hrt.
+  invert Hbl.
+  intros _ _ Hact.
+  so (Hact _#3 Hj Hpq) as Hbxl'.
+  simpsubin Hbxl'.
+  so (basic_fun _#7 Hbxl Hbxl') as Heq.
+  rewrite <- Heq.
+  simpsub.
+  refine (urel_equiv _#7 _ _ _ _ Hrt); try prove_hygiene.
+    {
+    eapply hygiene_subst; eauto.
+    intros k Hk.
+    destruct k as [| k].
+      {
+      simpsub.
+      auto.
+      }
+    
+      {
+      simpsub.
+      eapply project_closub; eauto.
+      }
+    }
+   
+    {
+    eapply hygiene_subst; eauto.
+    intros k Hk.
+    destruct k as [| k].
+      {
+      simpsub.
+      auto.
+      }
+    
+      {
+      simpsub.
+      eapply project_closub; eauto.
+      }
+    }
+
+    {
+    apply equiv_symm.
+    eapply equiv_trans.
+      {
+      apply equiv_prev.
+      apply steps_equiv; eauto.
+      }
+    apply steps_equiv.
+    apply star_one.
+    apply step_prev2.
+    }
+
+    {
+    apply equiv_symm.
+    eapply equiv_trans.
+      {
+      apply equiv_prev.
+      apply steps_equiv; eauto.
+      }
+    apply steps_equiv.
+    apply star_one.
+    apply step_prev2.
+    }
+  }
+Qed.
+
+
+(* We can make the terms m and n (instead of (next (prev m)) and (next (prev n)))
+   if we also know that a is inhabited.  Without that, we don't know that m and n 
+   have the form (next _).
+*)
+Lemma sound_fut_intersect_intro :
+  forall G a b m n,
+    pseq (promote G) (deqtype a a)
+    -> pseq (hyp_tm a :: promote G) (deqtype b b)
+    -> pseq (hyp_tml a :: G) (deq (subst sh1 m) (subst sh1 n) (fut b))
+    -> pseq G (deq (next (prev m)) (next (prev n)) (fut (intersect a b))).
+Proof.
+intros G a b m n.
+revert G.
+refine (seq_pseq_promote 4 [] a [hyp_emp] b [] m [] n 3 true [] _ true [_] _ false [_] _ _ _); cbn.
+intros G Hcla Hclb Hclm Hcln Hseqa Hseqb Hseqmn.
+rewrite -> seq_eqtype in Hseqa, Hseqb.
+rewrite -> seq_deq in Hseqmn |- *.
+intros i s s' Hs.
+so (pwctx_impl_closub _#4 Hs) as (Hcls & Hcls').
+destruct i as [| i].
+  {
+  exists (iufut0 stop).
+  simpsub.
+  do2 4 split.
+    {
+    apply interp_eval_refl.
+    apply interp_fut_zero.
+    prove_hygiene.
+    eapply subst_closub_under_permit; eauto.
+    }
+
+    {
+    apply interp_eval_refl.
+    apply interp_fut_zero.
+    prove_hygiene.
+    eapply subst_closub_under_permit; eauto.
+    }
+
+    {
+    cbn.
+    exists (prev (subst s m)).
+    exists (prev (subst s' m)).
+    do2 5 split; auto using star_refl.
+      {
+      prove_hygiene.
+      }
+
+      {
+      prove_hygiene.
+      }
+
+      {
+      intro H.
+      omega.
+      }
+    }
+
+    {
+    cbn.
+    exists (prev (subst s n)).
+    exists (prev (subst s' n)).
+    do2 5 split; auto using star_refl.
+      {
+      prove_hygiene.
+      }
+
+      {
+      prove_hygiene.
+      }
+
+      {
+      intro H.
+      omega.
+      }
+    }
+
+    {
+    cbn.
+    exists (prev (subst s m)).
+    exists (prev (subst s' n)).
+    do2 5 split; auto using star_refl.
+      {
+      prove_hygiene.
+      }
+
+      {
+      prove_hygiene.
+      }
+
+      {
+      intro H.
+      omega.
+      }
+    }
+  }
+so (pwctx_promote _#4 Hs) as Hs'.
+so (Hseqa _#3 Hs') as (A & Hal & Har & _).
+exploit (extract_functional toppg i (den A) (subst (under 1 s) b) (subst (under 1 s') b)) as H. 
+  {
+  setoid_rewrite -> (basic_impl_iutruncate _#6 Hal) at 1.
+  cbn.
+  reflexivity.
+  }
+
+  {
+  eapply subst_closub_under_permit; eauto.
+  }
+
+  {
+  eapply subst_closub_under_permit; eauto.
+  }
+
+  {
+  clear m n Hclm Hcln Hseqmn.
+  intros j m p Hmp.
+  simpsub.
+  so (basic_member_index _#9 Hal Hmp) as Hj.
+  assert (pwctx j (dot m s) (dot p s') (hyp_tm a :: promote G)) as Hs''.
+    {
+    apply pwctx_cons_tm_seq.
+      {
+      apply (pwctx_downward i); auto.
+      }
+
+      {
+      apply (seqhyp_tm _#5 (iutruncate (S j) A)).
+        {
+        apply (basic_downward _#3 i); auto.
+        }
+
+        {
+        apply (basic_downward _#3 i); auto.
+        }
+
+        {
+        split; auto.
+        }
+      }
+
+      {
+      intros k t t' Ht.
+      so (Hseqa _#3 Ht) as (R & Hl & Hr & _).
+      eauto.
+      }
+    }
+  so (Hseqb _#3 Hs'') as (B & Hbl & Hbr & _).
   eauto.
+  }
+destruct H as (B & Hbl & Hbr).
+exists (iufut stop (S i) (iuintersect stop i A B)).
+simpsub.
+do2 2 split.
+  {
+  apply interp_eval_refl.
+  apply interp_fut.
+  apply interp_eval_refl.
+  apply interp_intersect; auto.
+  }
+
+  {
+  apply interp_eval_refl.
+  apply interp_fut.
+  apply interp_eval_refl.
+  apply interp_intersect; auto.
+  }
+assert (forall j p q,
+          j <= i
+          -> rel (den A) j p q
+          -> pwctx (S j) (dot p s) (dot q s') (hyp_tml a :: G)) as Hsext.
+  {
+  intros j p q Hj Hpq.
+  so (urel_closed _#5 Hpq) as (Hclp & Hclq).
+  apply pwctx_cons_tml_seq; auto.
+    {
+    apply (pwctx_downward (S i)); auto.
+    omega.
+    }
+
+    {
+    intros _.
+    cbn.
+    apply (seqhyp_tm _#5 (iutruncate (S j) A)).
+      {
+      apply (basic_downward _#3 i); auto.
+      }
+
+      {
+      apply (basic_downward _#3 i); auto.
+      }
+
+      {
+      split; auto.
+      }
+    }
+
+    {
+    intros k t t' Ht.
+    so (Hseqa _#3 Ht) as (R & Hl & Hr & _).
+    eauto.
+    }
+  }
+do2 2 split.
+  {
+  exists (prev (subst s m)).
+  exists (prev (subst s' m)).
+  do2 5 split; auto using star_refl; try prove_hygiene.
+  intros _.
+  cbn [pred].
+  do2 3 split; auto; try prove_hygiene.
+  intros j p q Hj Hpq.
+  so (Hseqmn _#3 (Hsext _#3 Hj Hpq)) as (FB & Hfbl & Hfbr & Hm & Hn & Hmn).
+  simpsubin Hfbl.
+  invert (basic_value_inv _#6 value_fut Hfbl).
+  intros Bx Hbxl <-.
+  cbn in Hm.
+  decompose Hm.
+  intros r t _ _ _ Hstepsr Hstepst H.
+  so (H (Nat.lt_0_succ _)) as Hrt.
+  clear H.
+  simpsubin Hstepsr.
+  simpsubin Hstepst.
+  cbn [pred] in Hrt.
+  invert Hbl.
+  intros _ _ Hact.
+  so (Hact _#3 Hj Hpq) as Hbxl'.
+  simpsubin Hbxl'.
+  so (basic_fun _#7 Hbxl Hbxl') as Heq.
+  rewrite <- Heq.
+  refine (urel_equiv _#7 _ _ _ _ Hrt); try prove_hygiene.
+    {
+    apply equiv_symm.
+    eapply equiv_trans.
+      {
+      apply equiv_prev.
+      apply steps_equiv; eauto.
+      }
+    apply steps_equiv.
+    apply star_one.
+    apply step_prev2.
+    }
+
+    {
+    apply equiv_symm.
+    eapply equiv_trans.
+      {
+      apply equiv_prev.
+      apply steps_equiv; eauto.
+      }
+    apply steps_equiv.
+    apply star_one.
+    apply step_prev2.
+    }
+  }
+
+  {
+  exists (prev (subst s n)).
+  exists (prev (subst s' n)).
+  do2 5 split; auto using star_refl; try prove_hygiene.
+  intros _.
+  cbn [pred].
+  do2 3 split; auto; try prove_hygiene.
+  intros j p q Hj Hpq.
+  so (Hseqmn _#3 (Hsext _#3 Hj Hpq)) as (FB & Hfbl & Hfbr & Hm & Hn & Hmn).
+  simpsubin Hfbl.
+  invert (basic_value_inv _#6 value_fut Hfbl).
+  intros Bx Hbxl <-.
+  cbn in Hn.
+  decompose Hn.
+  intros r t _ _ _ Hstepsr Hstepst H.
+  so (H (Nat.lt_0_succ _)) as Hrt.
+  clear H.
+  simpsubin Hstepsr.
+  simpsubin Hstepst.
+  cbn [pred] in Hrt.
+  invert Hbl.
+  intros _ _ Hact.
+  so (Hact _#3 Hj Hpq) as Hbxl'.
+  simpsubin Hbxl'.
+  so (basic_fun _#7 Hbxl Hbxl') as Heq.
+  rewrite <- Heq.
+  refine (urel_equiv _#7 _ _ _ _ Hrt); try prove_hygiene.
+    {
+    apply equiv_symm.
+    eapply equiv_trans.
+      {
+      apply equiv_prev.
+      apply steps_equiv; eauto.
+      }
+    apply steps_equiv.
+    apply star_one.
+    apply step_prev2.
+    }
+
+    {
+    apply equiv_symm.
+    eapply equiv_trans.
+      {
+      apply equiv_prev.
+      apply steps_equiv; eauto.
+      }
+    apply steps_equiv.
+    apply star_one.
+    apply step_prev2.
+    }
+  }
+
+  {
+  exists (prev (subst s m)).
+  exists (prev (subst s' n)).
+  do2 5 split; auto using star_refl; try prove_hygiene.
+  intros _.
+  cbn [pred].
+  do2 3 split; auto; try prove_hygiene.
+  intros j p q Hj Hpq.
+  so (Hseqmn _#3 (Hsext _#3 Hj Hpq)) as (FB & Hfbl & Hfbr & Hm & Hn & Hmn).
+  simpsubin Hfbl.
+  invert (basic_value_inv _#6 value_fut Hfbl).
+  intros Bx Hbxl <-.
+  cbn in Hmn.
+  decompose Hmn.
+  intros r t _ _ _ Hstepsr Hstepst H.
+  so (H (Nat.lt_0_succ _)) as Hrt.
+  clear H.
+  simpsubin Hstepsr.
+  simpsubin Hstepst.
+  cbn [pred] in Hrt.
+  invert Hbl.
+  intros _ _ Hact.
+  so (Hact _#3 Hj Hpq) as Hbxl'.
+  simpsubin Hbxl'.
+  so (basic_fun _#7 Hbxl Hbxl') as Heq.
+  rewrite <- Heq.
+  refine (urel_equiv _#7 _ _ _ _ Hrt); try prove_hygiene.
+    {
+    apply equiv_symm.
+    eapply equiv_trans.
+      {
+      apply equiv_prev.
+      apply steps_equiv; eauto.
+      }
+    apply steps_equiv.
+    apply star_one.
+    apply step_prev2.
+    }
+
+    {
+    apply equiv_symm.
+    eapply equiv_trans.
+      {
+      apply equiv_prev.
+      apply steps_equiv; eauto.
+      }
+    apply steps_equiv.
+    apply star_one.
+    apply step_prev2.
+    }
   }
 Qed.

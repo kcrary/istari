@@ -31,6 +31,7 @@ The following libraries are pre-loaded:
 - [`RealSupremum`](lib/real-supremum.html)
 - [`RealSequence`](lib/real-sequence.html)
 - [`Relations`](lib/relations.html)
+- [`Reversibility`](lib/reversibility.html) (types that can move backward in time)
 - [`Sqstable`](lib/sqstable.html)
 - [`Squish`](lib/squish.html) (like squash, but with computational content)
 - [`Stable`](lib/stable.html)

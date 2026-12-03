@@ -2285,6 +2285,99 @@ variables.  The official rules, using de Bruijn indices, are given
       promote(G) |- B : type
       G, x (later) : A |- future B ext M
 
+- `futureForallIntroOf A B M`
+
+      G |- next (fn x . M #prev) : future (forall (x : A) . B)
+      >>
+      promote(G) |- A : type
+      promote(G), x : A |- B : type
+      G, x (later) : A |- M : future B
+
+- `futureForallIntroEq A B M N`
+
+      G |- next (fn x . M #prev) = next (fn x . N #prev) : future (forall (x : A) . B)
+      >>
+      promote(G) |- A : type
+      promote(G), x : A |- B : type
+      G, x (later) : A |- M = N : future B
+
+- `futureForallIntro A B`
+
+      G |- future (forall (x : A) . B) ext next (fn x . M #prev)
+      >>
+      promote(G) |- A : type
+      promote(G), x : A |- B : type
+      G, x (later) : A |- future B ext M
+
+- `futureIntersectIntroOf A B M`
+
+      G |- next (M #prev) : future (intersect (x : A) . B)
+      >>
+      promote(G) |- A : type
+      promote(G), x : A |- B : type
+      G, x (later) : A |- M : future B
+
+- `futureIntersectIntroEq A B M N`
+
+      G |- next (M #prev) = next (N #prev) : future (intersect (x : A) . B)
+      >>
+      promote(G) |- A : type
+      promote(G), x : A |- B : type
+      G, x (later) : A |- M = N : future B
+
+- `futureIntersectIntro A B`
+
+      G |- future (intersect (x : A) . B) ext next ([() / x]M #prev)
+      >>
+      promote(G) |- A : type
+      promote(G), x : A |- B : type
+      G, x (later hidden) : A |- future B ext M
+
+- `futureParametricIntroOf A B M`
+
+      G |- next (fn x . M #prev) : future (parametric A (fn x . B))
+      >>
+      promote(G) |- A : type
+      promote(G), x : A |- B : type
+      G |- irrelevant (fn x . M)
+      G, x (later) : A |- M : future B
+
+- `futureParametricIntroEq A B M N`
+
+      G |- next (fn x . M #prev) = next (fn x . N #prev) : future (parametric A (fn x . B))
+      >>
+      promote(G) |- A : type
+      promote(G), x : A |- B : type
+      G |- irrelevant (fn x . M)
+      G |- irrelevant (fn x . N)
+      G, x (later) : A |- M = N : future B
+
+- `futureParametricIntro A B`
+
+      G |- future (parametric A (fn x . B)) ext next (fn x . M #prev)
+      >>
+      promote(G) |- A : type
+      promote(G), x : A |- B : type
+      G, x (later hidden) : A |- future B ext M
+
+- `kindReversible A I K`
+
+      G |- {exists (x : K) . A = next x : future K}
+      >>
+      G |- K : kind I
+      G |- A : future K
+
+- `integerReversible M`
+
+      G |- {exists (x : integer) . M = next x : future integer}
+      >>
+      G |- M : future integer
+
+- `symbolReversible M`
+
+      G |- {exists (x : symbol) . M = next x : future symbol}
+      >>
+      G |- M : future symbol
 
 
 ### Future functions
